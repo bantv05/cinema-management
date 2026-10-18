@@ -16,7 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/${api.prefix}/movies")
+@RequestMapping("/movies")
 @RequiredArgsConstructor
 public class MovieController {
 

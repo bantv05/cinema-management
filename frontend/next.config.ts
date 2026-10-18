@@ -7,8 +7,9 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
+        // Frontend goi /api/v1/..., backend khong co tien to (/movies, /categories...) nen bo /api/v1 khi chuyen tiep
         source: "/api/v1/:path*",
-        destination: `${BACKEND_URL}/api/v1/:path*`,
+        destination: `${BACKEND_URL}/:path*`,
       },
     ];
   },
