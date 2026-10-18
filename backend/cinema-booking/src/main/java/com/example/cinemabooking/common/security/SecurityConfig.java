@@ -51,8 +51,10 @@ public class SecurityConfig {
             "/movies/**", "/categories/**", "/cinemas/**", "/seat-types/**"
     };
 
-    /** Ghi du lieu tren cac tai nguyen nay chi ADMIN. */
-    private static final String[] ADMIN_WRITE = PUBLIC_GET;
+    /** Ghi du lieu tren cac tai nguyen nay chi ADMIN. /showtimes: GET can dang nhap (deny by default), ghi chi ADMIN. */
+    private static final String[] ADMIN_WRITE = {
+            "/movies/**", "/categories/**", "/cinemas/**", "/seat-types/**", "/showtimes/**"
+    };
 
     private static final String[] SWAGGER = {"/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html"};
 

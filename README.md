@@ -58,14 +58,20 @@ mỗi module có `entity / repository / mapper / service / controller / dto`.
   - Biến môi trường mới trong `application.properties`: `app.jwt.*`, `app.google.client-id`, `app.admin.*`, `app.cors.allowed-origins`
 - [x] CRUD Cinema/Room/SeatType (nhánh `feature/cinema_room_seatType`): `/cinemas` (`?status=`), `/rooms` (`?cinemaId=`), `/seat-types`. Chặn xóa khi còn phòng/ghế/suất chiếu, chặn đổi hàng/cột khi phòng đã có ghế. Đã test end-to-end bằng curl. Postman: `docs/api/cinema-room-seattype.postman_collection.json`
   - Nhánh này mang theo `common/exception/*` + `JpaAuditingConfig` (copy nguyên từ `feature/movie-crud`)
-- [ ] Showtime, thiết kế sơ đồ ghế, booking, WebSocket, RabbitMQ, email vé, thuật toán xếp lịch, Docker/CI
+- [x] CRUD Showtime (nhánh `feature/showtime-crud`, đã merge auth + cinema + movie-crud): `/showtimes` (phân trang, lọc `movieId/cinemaId/roomId/date/status`), `GET /showtimes/{id}/seats` (sơ đồ ghế). GET cần đăng nhập, ghi chỉ ADMIN
+  - Tạo suất → `ShowtimeService` tự sinh `ShowtimeSeat` từ ghế vật lý (bỏ lối đi + ghế INACTIVE), giá = `basePrice × priceMultiplier`
+  - `endTime` server tự tính = `startTime + durationMinutes`; chặn trùng lịch cùng phòng (khóa `FOR UPDATE` trên Room), suất CANCELLED không tính
+  - Suất đã có ghế LOCKED/BOOKED chỉ được đổi `status`; không xóa được
+- [x] Sửa lỗ hổng URL movie: `MovieController`/`CategoryController` bỏ tiền tố `/api/v1` (khớp `SecurityConfig`); frontend rewrite `/api/v1/:path*` → `${BACKEND_URL}/:path*`; bỏ property `api.prefix`
+- [ ] Thiết kế sơ đồ ghế, booking, WebSocket, RabbitMQ, email vé, thuật toán xếp lịch, Docker/CI
 
 ## Việc còn nợ đã biết
 - `Notification.java` vẫn dùng `@Lob` → đổi sang `TEXT`.
-- `DELETE /movies/{id}` chưa kiểm tra Showtime tham chiếu.
+- `DELETE /movies/{id}` chưa kiểm tra Showtime tham chiếu (có `IShowtimeRepository` rồi, thêm `existsByMovieId` khi sửa module movie).
 - Khi làm `POST /movies/{id}/reviews` (CUSTOMER): thêm rule riêng **trước** rule `POST /movies/**` (ADMIN) trong `SecurityConfig`.
 - Đổi số hàng/cột phòng khi đã có ghế đang bị chặn; chỉnh qua chức năng sơ đồ ghế (chưa làm).
 - Auth tạm dùng `AuthException` + `AuthExceptionHandler` riêng vì `feature/auth` chưa có `common/exception`. Sau khi merge `feature/movie-crud` → chuyển sang `BadRequestException`/`DuplicateResourceException` + `GlobalExceptionHandler`.
 - `feature/auth` chưa có `JpaAuditingConfig` nên `createdAt`/`updatedAt` null trên nhánh đó (đã có từ `feature/cinema_room_seatType`).
 - `docs/database/data.sql`: 2 dòng `refresh_tokens` mẫu là token thô, không dùng được nữa (DB giờ lưu hash SHA-256) → xóa hoặc thay bằng hash.
-- `/v3/api-docs` trả 500: springdoc 2.6.0 không tương thích Spring Boot 4 → nâng springdoc lên bản hỗ trợ Boot 4.
+- `/v3/api-docs` trả 500 trên `feature/auth`/`feature/cinema_room_seatType` (springdoc 2.6.0). Đã hết từ `feature/showtime-crud` (springdoc 3.1.1 từ movie-crud).
+- Showtime chưa có trạng thái tự chuyển `FINISHED` khi hết giờ chiếu (làm cùng scheduler/RabbitMQ).
