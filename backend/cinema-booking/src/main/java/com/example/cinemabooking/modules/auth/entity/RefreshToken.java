@@ -13,6 +13,11 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/**
+ * Refresh token cua nguoi dung. Chi luu hash SHA-256 (hex 64 ky tu), KHONG luu chuoi goc.
+ * Giu ten cot "token" de tuong thich voi DB/data.sql hien co.
+ * Rotation: moi lan refresh thi xoa ban ghi cu va cap ban ghi moi.
+ */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -24,8 +29,8 @@ public class RefreshToken extends BaseEntity {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(nullable = false, unique = true, length = 255)
-    private String token;
+    @Column(name = "token", nullable = false, unique = true, length = 64)
+    private String tokenHash;
 
     @Column(name = "expiry_date", nullable = false)
     private LocalDateTime expiryDate;
