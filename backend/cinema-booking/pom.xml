@@ -66,7 +66,8 @@
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-            <version>2.6.0</version>
+            <!-- springdoc 3.x danh cho Spring Boot 4 (2.x chi chay voi Boot 3) -->
+            <version>3.1.1</version>
         </dependency>
 
         <dependency>
