@@ -56,7 +56,8 @@ mỗi module có `entity / repository / mapper / service / controller / dto`.
 - [x] Auth (nhánh `feature/auth`): Spring Security + JWT HS256 (Nimbus), refresh token lưu hash SHA-256 + rotation, Google login (`POST /auth/google`), phân quyền tập trung trong `SecurityConfig`, admin đầu tiên từ `ADMIN_EMAIL`/`ADMIN_PASSWORD`. Đã build và test end-to-end bằng curl (trừ Google login với ID token thật)
   - Endpoint: `POST /auth/register|login|google|refresh|logout`, `GET /auth/me`
   - Biến môi trường mới trong `application.properties`: `app.jwt.*`, `app.google.client-id`, `app.admin.*`, `app.cors.allowed-origins`
-- [~] CRUD Cinema/Room/SeatType: chưa có code trên nhánh nào
+- [x] CRUD Cinema/Room/SeatType (nhánh `feature/cinema_room_seatType`): `/cinemas` (`?status=`), `/rooms` (`?cinemaId=`), `/seat-types`. Chặn xóa khi còn phòng/ghế/suất chiếu, chặn đổi hàng/cột khi phòng đã có ghế. Đã test end-to-end bằng curl. Postman: `docs/api/cinema-room-seattype.postman_collection.json`
+  - Nhánh này mang theo `common/exception/*` + `JpaAuditingConfig` (copy nguyên từ `feature/movie-crud`)
 - [ ] Showtime, thiết kế sơ đồ ghế, booking, WebSocket, RabbitMQ, email vé, thuật toán xếp lịch, Docker/CI
 
 ## Việc còn nợ đã biết
@@ -65,6 +66,6 @@ mỗi module có `entity / repository / mapper / service / controller / dto`.
 - Khi làm `POST /movies/{id}/reviews` (CUSTOMER): thêm rule riêng **trước** rule `POST /movies/**` (ADMIN) trong `SecurityConfig`.
 - Đổi số hàng/cột phòng khi đã có ghế đang bị chặn; chỉnh qua chức năng sơ đồ ghế (chưa làm).
 - Auth tạm dùng `AuthException` + `AuthExceptionHandler` riêng vì `feature/auth` chưa có `common/exception`. Sau khi merge `feature/movie-crud` → chuyển sang `BadRequestException`/`DuplicateResourceException` + `GlobalExceptionHandler`.
-- `feature/auth` chưa có `JpaAuditingConfig` (nằm ở `feature/movie-crud`) nên `createdAt`/`updatedAt` đang null cho tới khi merge.
+- `feature/auth` chưa có `JpaAuditingConfig` nên `createdAt`/`updatedAt` null trên nhánh đó (đã có từ `feature/cinema_room_seatType`).
 - `docs/database/data.sql`: 2 dòng `refresh_tokens` mẫu là token thô, không dùng được nữa (DB giờ lưu hash SHA-256) → xóa hoặc thay bằng hash.
 - `/v3/api-docs` trả 500: springdoc 2.6.0 không tương thích Spring Boot 4 → nâng springdoc lên bản hỗ trợ Boot 4.
