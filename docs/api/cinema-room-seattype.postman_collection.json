@@ -1,0 +1,273 @@
+{
+  "info": {
+    "name": "Cinema Booking - Cinema / Room / SeatType",
+    "description": "CRUD rap, phong chieu, loai ghe.\n\nCach dung:\n1. Sua bien baseUrl, adminEmail, adminPassword (tab Variables cua collection). KHONG commit mat khau that.\n2. Chay 'Auth > Login ADMIN' va 'Auth > Register CUSTOMER' de lay token (tu luu vao bien).\n3. Chay lan luot tung folder. Request tao moi tu luu id vao bien (cinemaId, roomId, seatTypeId).\n\nPhan quyen: GET /cinemas, /seat-types cong khai; ghi du lieu chi ADMIN; /rooms/** chi ADMIN.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "adminEmail", "value": "" },
+    { "key": "adminPassword", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "customerToken", "value": "" },
+    { "key": "cinemaId", "value": "" },
+    { "key": "roomId", "value": "" },
+    { "key": "seatTypeId", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login ADMIN",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200', () => pm.response.to.have.status(200));",
+            "pm.collectionVariables.set('adminToken', pm.response.json().data.accessToken);"
+          ] } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}" }
+          }
+        },
+        {
+          "name": "Register CUSTOMER (de test 403)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('201', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('customerToken', pm.response.json().data.accessToken);"
+          ] } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Khach Test\",\n  \"email\": \"customer{{$timestamp}}@example.com\",\n  \"password\": \"Password123\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Seat Types",
+      "item": [
+        {
+          "name": "Get all (public)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }],
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/seat-types" }
+        },
+        {
+          "name": "Create (ADMIN)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('201', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('seatTypeId', pm.response.json().data.id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/seat-types",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"VIP {{$timestamp}}\",\n  \"priceMultiplier\": 1.3,\n  \"colorCode\": \"#FFC107\"\n}" }
+          }
+        },
+        {
+          "name": "Get by id (public)",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/seat-types/{{seatTypeId}}" }
+        },
+        {
+          "name": "Update (ADMIN)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/seat-types/{{seatTypeId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"VIP Plus {{$timestamp}}\",\n  \"priceMultiplier\": 1.5,\n  \"colorCode\": \"#FF9800\"\n}" }
+          }
+        },
+        {
+          "name": "Create - validation error (400)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('400', () => pm.response.to.have.status(400));"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/seat-types",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"\",\n  \"priceMultiplier\": 0,\n  \"colorCode\": \"red\"\n}" }
+          }
+        },
+        {
+          "name": "Create - no token (401)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('401', () => pm.response.to.have.status(401));"] } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/seat-types",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"X\",\n  \"priceMultiplier\": 1\n}" }
+          }
+        },
+        {
+          "name": "Create - CUSTOMER (403)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('403', () => pm.response.to.have.status(403));"] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/seat-types",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"X\",\n  \"priceMultiplier\": 1\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cinemas",
+      "item": [
+        {
+          "name": "Get all (public, ?status=ACTIVE|INACTIVE)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/cinemas", "host": ["{{baseUrl}}"], "path": ["cinemas"],
+              "query": [{ "key": "status", "value": "ACTIVE", "disabled": true }] }
+          }
+        },
+        {
+          "name": "Create (ADMIN)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('201', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('cinemaId', pm.response.json().data.id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/cinemas",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"CineStar Test {{$timestamp}}\",\n  \"address\": \"208 Nguyen Huu Canh, Binh Thanh\",\n  \"city\": \"TP. Ho Chi Minh\",\n  \"hotline\": \"1900 6017\"\n}" }
+          }
+        },
+        {
+          "name": "Get by id (public)",
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/cinemas/{{cinemaId}}" }
+        },
+        {
+          "name": "Update (ADMIN)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/cinemas/{{cinemaId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"CineStar Updated {{$timestamp}}\",\n  \"address\": \"319 Quang Trung, Go Vap\",\n  \"city\": \"TP. Ho Chi Minh\",\n  \"hotline\": \"1900 6017\",\n  \"status\": \"ACTIVE\"\n}" }
+          }
+        },
+        {
+          "name": "Get by id - not found (404)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('404', () => pm.response.to.have.status(404));"] } }],
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/cinemas/999999" }
+        },
+        {
+          "name": "Update - CUSTOMER (403)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('403', () => pm.response.to.have.status(403));"] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }] },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/cinemas/{{cinemaId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"X\",\n  \"address\": \"Y\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rooms (ADMIN only)",
+      "item": [
+        {
+          "name": "Create",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('201', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('roomId', pm.response.json().data.id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/rooms",
+            "body": { "mode": "raw", "raw": "{\n  \"cinemaId\": {{cinemaId}},\n  \"name\": \"Phong 1\",\n  \"totalRows\": 6,\n  \"totalColumns\": 9\n}" }
+          }
+        },
+        {
+          "name": "Get all (?cinemaId=)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/rooms?cinemaId={{cinemaId}}", "host": ["{{baseUrl}}"], "path": ["rooms"],
+              "query": [{ "key": "cinemaId", "value": "{{cinemaId}}" }] }
+          }
+        },
+        {
+          "name": "Get by id",
+          "request": { "method": "GET", "url": "{{baseUrl}}/rooms/{{roomId}}" }
+        },
+        {
+          "name": "Update",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/rooms/{{roomId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"cinemaId\": {{cinemaId}},\n  \"name\": \"Phong VIP\",\n  \"totalRows\": 8,\n  \"totalColumns\": 10,\n  \"status\": \"MAINTENANCE\"\n}" }
+          }
+        },
+        {
+          "name": "Create - duplicate name in cinema (409)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('409', () => pm.response.to.have.status(409));"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/rooms",
+            "body": { "mode": "raw", "raw": "{\n  \"cinemaId\": {{cinemaId}},\n  \"name\": \"phong vip\",\n  \"totalRows\": 5,\n  \"totalColumns\": 5\n}" }
+          }
+        },
+        {
+          "name": "Get all - no token (401)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('401', () => pm.response.to.have.status(401));"] } }],
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/rooms" }
+        },
+        {
+          "name": "Get all - CUSTOMER (403)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('403', () => pm.response.to.have.status(403));"] } }],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/rooms"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cleanup (chay theo thu tu)",
+      "item": [
+        {
+          "name": "Delete cinema still has room (400)",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('400', () => pm.response.to.have.status(400));"] } }],
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/cinemas/{{cinemaId}}" }
+        },
+        {
+          "name": "Delete room",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/rooms/{{roomId}}" }
+        },
+        {
+          "name": "Delete cinema",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/cinemas/{{cinemaId}}" }
+        },
+        {
+          "name": "Delete seat type",
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }],
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/seat-types/{{seatTypeId}}" }
+        }
+      ]
+    }
+  ]
+}
