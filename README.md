@@ -2,7 +2,7 @@
 
 > **Graduation Thesis Project (Đồ án tốt nghiệp CNTT)** — Fullstack Cinema Management & Online Ticket Booking Platform built with **Spring Boot 4 (Java 17)**, **Next.js 16 (React 19, TypeScript)**, **PostgreSQL**, **WebSocket STOMP**, and **VNPay Sandbox**.
 >
-> - **Author:** Trịnh Văn Bản (`2251220134` — Class `22CT3`)
+> - **Author:** Trịnh Văn Ban (`2251220134` — Class `22CT3`)
 > - **API Documentation:** [docs/api/API_DOCUMENTATION.md](./docs/api/API_DOCUMENTATION.md)
 > - **Thesis Report (Markdown):** [docs/report/00_MUC_LUC_VA_MO_DAU.md](./docs/report/00_MUC_LUC_VA_MO_DAU.md)
 
